@@ -195,7 +195,7 @@ export default function BuildsPage({ t, lang }) {
                         '&:hover': { bgcolor: 'action.hover' },
                       }}
                     >
-                      <Box sx={{ minWidth: 0 }}>
+                      <Box sx={{ flex: 1, minWidth: 0 }}>
                         <Typography
                           variant="body2"
                           sx={{ fontFamily: 'monospace', fontSize: 14, wordBreak: 'break-all' }}
