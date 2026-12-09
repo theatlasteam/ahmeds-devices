@@ -30,7 +30,7 @@ export const devices = [
       },
       {
         name: 'vbmeta.img',
-        size: '4.0 KiB',
+        size: '8.0 MiB',
         sha256: 'de02a2ba144af88cd1e11d2146f904c8712f7ec067662e0188cb88ac08c0ad42',
         url: 'https://github.com/theatlasteam/ahmeds-devices/releases/download/cactus-oneui41-v8/vbmeta.img',
         desc: {
