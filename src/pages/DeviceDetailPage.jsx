@@ -80,26 +80,37 @@ export default function DeviceDetailPage({ t, lang }) {
             <Typography variant="subtitle1" color="text.secondary">
               codename: {dev.codename}
             </Typography>
-            <Chip label={dev.statusBadge[lang]} size="small" color="warning" />
+            <Chip
+              label={dev.statusBadge[lang]}
+              size="small"
+              color={dev.statusType === 'active' ? 'success' : 'warning'}
+            />
           </Stack>
 
-          <Alert severity="warning" variant="outlined" sx={{ mb: 4 }}>
-            <AlertTitle>{t.statusWarningTitle}</AlertTitle>
-            {t.statusWarningBody}
+          <Alert severity={dev.notice?.severity || 'warning'} variant="outlined" sx={{ mb: 4 }}>
+            <AlertTitle>{dev.notice ? dev.notice.title[lang] : t.statusWarningTitle}</AlertTitle>
+            {dev.notice ? dev.notice.body[lang] : t.statusWarningBody}
           </Alert>
 
           {/* Downloads */}
-          <Typography variant="h4" sx={{ fontWeight: 300, mb: 1 }}>
+          <Typography variant="h4" sx={{ fontWeight: 400, mb: 1 }}>
             {t.navBuilds}
           </Typography>
-          <Typography variant="body1" sx={{ mb: 3.5 }}>
+          <Typography variant="body1" sx={{ mb: dev.hasGsiPatcher ? 1 : 3.5 }}>
             <Link component={RouterLink} to={`/devices/${dev.id}/builds`} underline="hover">
               {lang === 'ru' ? 'Скачать сборки здесь' : 'Get the builds here'}
             </Link>
           </Typography>
+          {dev.hasGsiPatcher && (
+            <Typography variant="body1" sx={{ mb: 3.5 }}>
+              <Link component={RouterLink} to={`/devices/${dev.id}/patcher`} underline="hover">
+                {lang === 'ru' ? 'Экспериментальный GSI-патчер (бета)' : 'Experimental GSI Patcher (beta)'}
+              </Link>
+            </Typography>
+          )}
 
           {/* Guides (links to separate pages like LineageOS Wiki) */}
-          <Typography variant="h4" sx={{ fontWeight: 300, mb: 1 }}>
+          <Typography variant="h4" sx={{ fontWeight: 400, mb: 1 }}>
             {lang === 'ru' ? 'Руководства' : 'Guides'}
           </Typography>
           <Box component="ul" sx={{ pl: 2.5, mb: 4, '& li': { mb: 0.75, fontSize: 15 } }}>
@@ -115,26 +126,60 @@ export default function DeviceDetailPage({ t, lang }) {
             </li>
           </Box>
 
-          {/* Special boot modes (with keycaps like LineageOS Wiki) */}
-          <Typography variant="h4" sx={{ fontWeight: 300, mb: 1.5 }}>
+          {/* Special boot modes (per-device) */}
+          <Typography variant="h4" sx={{ fontWeight: 400, mb: 1.5 }}>
             {lang === 'ru' ? 'Режимы загрузки' : 'Special boot modes'}
           </Typography>
           <Box component="ul" sx={{ pl: 2.5, mb: 4, '& li': { mb: 1, fontSize: 15 } }}>
-            <li>
-              <strong>OrangeFox Recovery:</strong>{' '}
-              {lang === 'ru' ? 'На выключенном устройстве зажмите' : 'With the device powered off, hold'}{' '}
-              <Kbd>Volume Up</Kbd> + <Kbd>Power</Kbd>.
-            </li>
-            <li>
-              <strong>Fastboot:</strong>{' '}
-              {lang === 'ru' ? 'На выключенном устройстве зажмите' : 'With the device powered off, hold'}{' '}
-              <Kbd>Volume Down</Kbd> + <Kbd>Power</Kbd>.
-            </li>
+            {dev.bootModes ? (
+              dev.bootModes[lang].map((m, idx) => (
+                <li key={idx}>
+                  <strong>{m.label}:</strong> {m.text}
+                  {m.keys && (
+                    <>
+                      {' '}
+                      {m.keys.map((k, ki) => (
+                        <React.Fragment key={ki}>
+                          {ki > 0 && ' + '}
+                          <Kbd>{k}</Kbd>
+                        </React.Fragment>
+                      ))}
+                      .
+                    </>
+                  )}
+                  {m.code && (
+                    <>
+                      {' '}
+                      <Kbd>{m.code}</Kbd>.
+                    </>
+                  )}
+                </li>
+              ))
+            ) : (
+              <>
+                <li>
+                  <strong>OrangeFox Recovery:</strong>{' '}
+                  {lang === 'ru' ? 'На выключенном устройстве зажмите' : 'With the device powered off, hold'}{' '}
+                  <Kbd>Volume Up</Kbd> + <Kbd>Power</Kbd>.
+                </li>
+                <li>
+                  <strong>Fastboot:</strong>{' '}
+                  {lang === 'ru' ? 'На выключенном устройстве зажмите' : 'With the device powered off, hold'}{' '}
+                  <Kbd>Volume Down</Kbd> + <Kbd>Power</Kbd>.
+                </li>
+              </>
+            )}
           </Box>
 
           {/* Working & Known Quirks */}
-          <Typography variant="h4" sx={{ fontWeight: 300, mb: 1.5 }}>
-            {lang === 'ru' ? 'Известные проблемы (PoC)' : 'Known quirks (PoC)'}
+          <Typography variant="h4" sx={{ fontWeight: 400, mb: 1.5 }}>
+            {dev.statusType === 'active'
+              ? lang === 'ru'
+                ? 'Ограничения и нюансы'
+                : 'Known limitations'
+              : lang === 'ru'
+                ? 'Известные проблемы (PoC)'
+                : 'Known quirks (PoC)'}
           </Typography>
           <Box component="ul" sx={{ pl: 2.5, mb: 4, '& li': { mb: 0.8, fontSize: 15 } }}>
             {dev.broken[lang].map((item, i) => (
@@ -169,32 +214,36 @@ export default function DeviceDetailPage({ t, lang }) {
           </Box>
 
           {/* Screenshots */}
-          <Typography variant="h4" sx={{ fontWeight: 300, mb: 2 }}>
-            {t.tabScreenshots}
-          </Typography>
-          <Grid container spacing={2}>
-            {dev.screenshots.map((shot, i) => (
-              <Grid size={{ xs: 6, sm: 4 }} key={i}>
-                <Box
-                  onClick={() => setLightbox(shot)}
-                  sx={{
-                    cursor: 'pointer',
-                    border: 1,
-                    borderColor: 'divider',
-                    borderRadius: 1,
-                    overflow: 'hidden',
-                    transition: 'transform 0.15s ease',
-                    '&:hover': { transform: 'translateY(-2px)' },
-                  }}
-                >
-                  <Box component="img" src={shot.src} alt={shot.caption[lang]} sx={{ width: '100%', display: 'block' }} />
-                  <Typography variant="caption" color="text.secondary" sx={{ display: 'block', p: 1 }}>
-                    {shot.caption[lang]}
-                  </Typography>
-                </Box>
+          {dev.screenshots?.length > 0 && (
+            <>
+              <Typography variant="h4" sx={{ fontWeight: 300, mb: 2 }}>
+                {t.tabScreenshots}
+              </Typography>
+              <Grid container spacing={2}>
+                {dev.screenshots.map((shot, i) => (
+                  <Grid size={{ xs: 6, sm: 4 }} key={i}>
+                    <Box
+                      onClick={() => setLightbox(shot)}
+                      sx={{
+                        cursor: 'pointer',
+                        border: 1,
+                        borderColor: 'divider',
+                        borderRadius: 1,
+                        overflow: 'hidden',
+                        transition: 'transform 0.15s ease',
+                        '&:hover': { transform: 'translateY(-2px)' },
+                      }}
+                    >
+                      <Box component="img" src={shot.src} alt={shot.caption[lang]} sx={{ width: '100%', display: 'block' }} />
+                      <Typography variant="caption" color="text.secondary" sx={{ display: 'block', p: 1 }}>
+                        {shot.caption[lang]}
+                      </Typography>
+                    </Box>
+                  </Grid>
+                ))}
               </Grid>
-            ))}
-          </Grid>
+            </>
+          )}
         </Grid>
 
         {/* Right Specifications Column (clean borderless LineageOS Wiki infobox) */}

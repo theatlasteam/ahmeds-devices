@@ -10,6 +10,9 @@ import {
   Stack,
   InputAdornment,
   Link,
+  Card,
+  CardActionArea,
+  CardContent,
 } from '@mui/material'
 import SearchIcon from '@mui/icons-material/Search'
 import { devices } from '../devices'
@@ -28,7 +31,6 @@ export default function DevicesPage({ t, lang }) {
     )
   })
 
-  // Group devices by manufacturer (LineageOS Wiki style)
   const grouped = filtered.reduce((acc, dev) => {
     acc[dev.manufacturer] = acc[dev.manufacturer] || []
     acc[dev.manufacturer].push(dev)
@@ -45,7 +47,7 @@ export default function DevicesPage({ t, lang }) {
         sx={{ mb: 4 }}
       >
         <Box>
-          <Typography variant="h3" sx={{ fontWeight: 300, fontSize: { xs: 30, md: 38 } }}>
+          <Typography variant="h3" sx={{ fontWeight: 400, fontSize: { xs: 30, md: 38 } }}>
             {t.navDevices}
           </Typography>
           <Typography variant="body2" color="text.secondary" sx={{ mt: 0.5 }}>
@@ -54,7 +56,8 @@ export default function DevicesPage({ t, lang }) {
         </Box>
 
         <TextField
-          variant="standard"
+          variant="outlined"
+          size="small"
           placeholder={t.searchPlaceholder}
           value={query}
           onChange={(e) => setQuery(e.target.value)}
@@ -74,7 +77,7 @@ export default function DevicesPage({ t, lang }) {
       ) : (
         Object.entries(grouped).map(([brand, list]) => (
           <Box key={brand} sx={{ mb: 6 }}>
-            <Typography variant="h4" sx={{ fontWeight: 300, mb: 0.5 }}>
+            <Typography variant="h4" sx={{ fontWeight: 400, mb: 0.5 }}>
               {brand}
             </Typography>
             <Link
@@ -90,61 +93,64 @@ export default function DevicesPage({ t, lang }) {
             <Grid container spacing={3}>
               {list.map((dev) => (
                 <Grid size={{ xs: 12, sm: 6, md: 4 }} key={dev.id}>
-                  <Box
-                    component={RouterLink}
-                    to={`/devices/${dev.id}`}
+                  <Card
+                    elevation={2}
                     sx={{
-                      display: 'block',
-                      textDecoration: 'none',
-                      color: 'inherit',
-                      bgcolor: 'background.paper',
-                      border: 1,
-                      borderColor: 'divider',
-                      borderRadius: 1,
-                      p: 2.5,
-                      transition: 'box-shadow 0.15s ease, border-color 0.15s ease',
-                      '&:hover': {
-                        borderColor: 'primary.main',
-                        boxShadow: 2,
-                      },
-                      '&:hover .dev-title': { textDecoration: 'underline' },
+                      height: '100%',
+                      transition: 'box-shadow 0.2s ease',
+                      '&:hover': { boxShadow: 6 },
                     }}
                   >
-                    <Box
-                      sx={{
-                        display: 'flex',
-                        justifyContent: 'center',
-                        mb: 2,
-                      }}
+                    <CardActionArea
+                      component={RouterLink}
+                      to={`/devices/${dev.id}`}
+                      sx={{ height: '100%', display: 'flex', flexDirection: 'column', alignItems: 'stretch' }}
                     >
                       <Box
-                        component="img"
-                        src={dev.image}
-                        alt={dev.fullName}
                         sx={{
-                          height: 180,
-                          objectFit: 'contain',
+                          display: 'flex',
+                          justifyContent: 'center',
+                          alignItems: 'center',
+                          height: 200,
+                          p: 2,
+                          bgcolor: 'action.hover',
                         }}
-                      />
-                    </Box>
-                    <Stack direction="row" spacing={1} alignItems="center" sx={{ mb: 0.5 }}>
-                      <Typography
-                        className="dev-title"
-                        variant="subtitle1"
-                        color="primary"
-                        fontWeight={500}
                       >
-                        {dev.name}
-                      </Typography>
-                      <Chip label={dev.statusBadge[lang]} size="small" color="warning" sx={{ height: 20, fontSize: 11 }} />
-                    </Stack>
-                    <Typography variant="body2" color="text.secondary">
-                      codename: {dev.codename}
-                    </Typography>
-                    <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mt: 0.5 }}>
-                      {dev.specs.soc} • {dev.specs.ram}
-                    </Typography>
-                  </Box>
+                        <Box
+                          component="img"
+                          src={dev.image}
+                          alt={dev.fullName}
+                          sx={{
+                            maxHeight: 170,
+                            maxWidth: '100%',
+                            objectFit: 'contain',
+                          }}
+                        />
+                      </Box>
+                      <CardContent sx={{ flexGrow: 1 }}>
+                        <Stack direction="row" spacing={1} alignItems="center" flexWrap="wrap" useFlexGap sx={{ mb: 0.75 }}>
+                          <Typography variant="h6" fontWeight={500} color="primary">
+                            {dev.name}
+                          </Typography>
+                          <Chip
+                            label={dev.statusBadge[lang]}
+                            size="small"
+                            color={dev.statusType === 'active' ? 'success' : 'warning'}
+                            sx={{ height: 22, fontSize: 11 }}
+                          />
+                        </Stack>
+                        <Typography variant="body2" color="text.secondary" sx={{ fontFamily: 'monospace', mb: 0.75 }}>
+                          {dev.codename}
+                        </Typography>
+                        <Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>
+                          {dev.tagline[lang]}
+                        </Typography>
+                        <Typography variant="caption" color="text.secondary" sx={{ display: 'block' }}>
+                          {dev.specs.soc} • {dev.specs.ram}
+                        </Typography>
+                      </CardContent>
+                    </CardActionArea>
+                  </Card>
                 </Grid>
               ))}
             </Grid>

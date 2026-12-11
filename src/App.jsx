@@ -31,6 +31,7 @@ import DeviceDetailPage from './pages/DeviceDetailPage'
 import InstallGuidePage from './pages/InstallGuidePage'
 import BuildsPage from './pages/BuildsPage'
 import AboutPage from './pages/AboutPage'
+import GsiPatcherPage from './pages/GsiPatcherPage'
 
 function NavShell({ lang, setLang, mode, setMode }) {
   const t = translations[lang]
@@ -49,12 +50,10 @@ function NavShell({ lang, setLang, mode, setMode }) {
     <Box sx={{ minHeight: '100vh', display: 'flex', flexDirection: 'column', bgcolor: 'background.default' }}>
       <AppBar
         position="sticky"
-        elevation={0}
-        color="default"
+        elevation={4}
         sx={{
-          bgcolor: mode === 'dark' ? '#1a1d24' : '#ffffff',
-          borderBottom: 1,
-          borderColor: 'divider',
+          bgcolor: mode === 'dark' ? '#1f1f1f' : '#3f51b5',
+          color: '#ffffff',
         }}
       >
         <Container maxWidth="lg">
@@ -75,7 +74,7 @@ function NavShell({ lang, setLang, mode, setMode }) {
                 display: 'flex',
                 alignItems: 'center',
                 gap: 1.25,
-                color: 'primary.main',
+                color: '#ffffff',
                 textDecoration: 'none',
                 mr: 'auto',
               }}
@@ -85,9 +84,8 @@ function NavShell({ lang, setLang, mode, setMode }) {
                 variant="h6"
                 sx={{
                   fontWeight: 500,
-                  letterSpacing: 1.4,
-                  textTransform: 'uppercase',
-                  fontSize: 16,
+                  letterSpacing: 0.6,
+                  fontSize: 18,
                 }}
               >
                 {t.brand}
@@ -106,14 +104,13 @@ function NavShell({ lang, setLang, mode, setMode }) {
                     fontSize: 13,
                     fontWeight: 500,
                     letterSpacing: 0.8,
-                    color: isActive(item.to) ? 'primary.main' : 'text.secondary',
-                    bgcolor: isActive(item.to)
-                      ? mode === 'dark'
-                        ? 'rgba(121, 134, 203, 0.14)'
-                        : 'rgba(63, 81, 181, 0.08)'
-                      : 'transparent',
+                    color: '#ffffff',
+                    opacity: isActive(item.to) ? 1 : 0.78,
+                    borderBottom: isActive(item.to) ? '2px solid #03dac6' : '2px solid transparent',
+                    borderRadius: 0,
                     '&:hover': {
-                      color: 'primary.main',
+                      opacity: 1,
+                      bgcolor: 'rgba(255, 255, 255, 0.08)',
                     },
                   }}
                 >
@@ -126,7 +123,7 @@ function NavShell({ lang, setLang, mode, setMode }) {
               <IconButton
                 size="small"
                 onClick={() => setMode((m) => (m === 'light' ? 'dark' : 'light'))}
-                sx={{ color: 'text.secondary' }}
+                sx={{ color: '#ffffff' }}
               >
                 {mode === 'light' ? <DarkModeIcon fontSize="small" /> : <LightModeIcon fontSize="small" />}
               </IconButton>
@@ -137,9 +134,9 @@ function NavShell({ lang, setLang, mode, setMode }) {
               onClick={() => setLang((l) => (l === 'en' ? 'ru' : 'en'))}
               sx={{
                 minWidth: 42,
-                fontWeight: 600,
-                fontSize: 12,
-                color: 'text.secondary',
+                fontWeight: 500,
+                fontSize: 13,
+                color: '#ffffff',
               }}
             >
               {lang === 'en' ? 'RU' : 'EN'}
@@ -181,6 +178,7 @@ function NavShell({ lang, setLang, mode, setMode }) {
           <Route path="/devices/:id" element={<DeviceDetailPage t={t} lang={lang} />} />
           <Route path="/devices/:id/install" element={<InstallGuidePage t={t} lang={lang} />} />
           <Route path="/devices/:id/builds" element={<BuildsPage t={t} lang={lang} />} />
+          <Route path="/devices/:id/patcher" element={<GsiPatcherPage t={t} lang={lang} />} />
           <Route path="/builds" element={<BuildsPage t={t} lang={lang} />} />
           <Route path="/about" element={<AboutPage t={t} lang={lang} />} />
         </Routes>
@@ -223,24 +221,43 @@ export default function App() {
         palette: {
           mode,
           primary: {
-            main: mode === 'dark' ? '#7986cb' : '#3949ab',
-            dark: '#283593',
+            main: mode === 'dark' ? '#8c9eff' : '#3f51b5',
+            dark: '#303f9f',
           },
           secondary: {
-            main: '#ff8f00',
+            main: mode === 'dark' ? '#03dac6' : '#00897b',
           },
           background: {
-            default: mode === 'dark' ? '#121417' : '#ffffff',
-            paper: mode === 'dark' ? '#1b1e23' : '#f7f8fa',
+            default: mode === 'dark' ? '#121212' : '#fafafa',
+            paper: mode === 'dark' ? '#1e1e1e' : '#ffffff',
           },
         },
         shape: { borderRadius: 4 },
         typography: {
           fontFamily: "'Roboto', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
-          h1: { fontWeight: 300 },
-          h2: { fontWeight: 300 },
-          h3: { fontWeight: 300 },
-          h4: { fontWeight: 300 },
+          h1: { fontWeight: 400 },
+          h2: { fontWeight: 400 },
+          h3: { fontWeight: 400 },
+          h4: { fontWeight: 400 },
+          button: {
+            fontWeight: 500,
+            letterSpacing: '0.08em',
+            textTransform: 'uppercase',
+          },
+        },
+        components: {
+          MuiCard: {
+            defaultProps: {
+              elevation: 2,
+            },
+          },
+          MuiChip: {
+            styleOverrides: {
+              root: {
+                fontWeight: 500,
+              },
+            },
+          },
         },
       }),
     [mode],

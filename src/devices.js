@@ -2,6 +2,7 @@ export const devices = [
   {
     id: 'cactus',
     image: '/devices/cactus.png',
+    hasGsiPatcher: true,
     manufacturer: 'Xiaomi',
     name: 'Redmi 6A',
     fullName: 'Xiaomi Redmi 6A',
@@ -387,21 +388,315 @@ export const devices = [
       },
     ],
   },
+  {
+    id: 'vince',
+    image: '/devices/vince.png',
+    hasGsiPatcher: false,
+    notice: {
+      severity: 'info',
+      title: {
+        en: 'Dead eMMC / Tethered Boot Note',
+        ru: 'Примечание о мёртвой eMMC и загрузке',
+      },
+      body: {
+        en: 'If your internal eMMC is already locked read-only (pre_eol_info: 0x03), boot tethered via fastboot boot USBoot.img. If your eMMC still accepts writes (0x0a/0x0b), flashing USBoot.img once to boot enables untethered microSD boot. Internal modem, dsp, and persist mount read-only so Wi-Fi, Bluetooth, IMEI/RIL, sensors, and camera stay intact.',
+        ru: 'Если внутренняя eMMC уже заблокирована в режиме read-only (pre_eol_info: 0x03), запуск выполняется через fastboot boot USBoot.img. Если eMMC ещё принимает запись (0x0a/0x0b), однократная прошивка USBoot.img в boot даёт автономную загрузку с microSD. Внутренние modem, dsp и persist монтируются read-only — Wi-Fi, Bluetooth, IMEI/связь, датчики и камера работают.',
+      },
+    },
+    bootModes: {
+      en: [
+        { label: 'Fastboot', text: 'With the device powered off, hold', keys: ['Volume Down', 'Power'] },
+        { label: 'USBoot Pre-Init Menu', text: 'From Fastboot on your PC, run', code: 'fastboot boot USBoot.img' },
+        { label: 'EDL (9008)', text: 'Via Deep Flash cable (D+ shorted to GND) or motherboard testpoint.' },
+      ],
+      ru: [
+        { label: 'Fastboot', text: 'На выключенном устройстве зажмите', keys: ['Volume Down', 'Power'] },
+        { label: 'Меню USBoot (Pre-Init)', text: 'Из Fastboot на ПК выполните', code: 'fastboot boot USBoot.img' },
+        { label: 'EDL (9008)', text: 'Через Deep Flash кабель (D+ на GND) или тестпоинт на плате.' },
+      ],
+    },
+    manufacturer: 'Xiaomi',
+    name: 'Redmi 5 Plus',
+    fullName: 'Xiaomi Redmi 5 Plus',
+    codename: 'vince',
+    releaseTag: 'USBoot-latest',
+    releaseAssets: [
+      {
+        name: 'USBoot.img',
+        size: '20.4 MiB',
+        sha256: 'a8ef92a62cb8bd73d87cfa02e060bead7552fcc34780ebb7577769f0900f7269',
+        url: 'https://github.com/theatlasteam/USBoot/releases/latest',
+        desc: {
+          en: 'Custom boot image with LVGL pre-init touch menu, USB RNDIS PC Stream, USB OTG & microSD boot support',
+          ru: 'Кастомный boot-образ с сенсорным LVGL-меню, загрузкой через PC Stream (USB RNDIS), USB OTG и microSD',
+        },
+      },
+      {
+        name: 'USBoot Studio (GitHub Repo)',
+        size: 'Source',
+        sha256: 'MIT License — Python 3.9+ (zero dependencies)',
+        url: 'https://github.com/theatlasteam/USBoot',
+        desc: {
+          en: 'Material Design 2 WebUI (usboot_webui.py), PC block streamer (usboot_stream.py), and LVGL init source',
+          ru: 'Веб-интерфейс Material Design 2 (usboot_webui.py), стример образов (usboot_stream.py) и исходники LVGL init',
+        },
+      },
+    ],
+    installGuide: {
+      en: [
+        {
+          shortTitle: 'Requirements',
+          title: 'Basic requirements',
+          items: [
+            'Xiaomi Redmi 5 Plus (<code>vince</code>) with an <strong>unlocked bootloader</strong> (works even if internal eMMC is permanently read-only <code>pre_eol_info: 0x03</code>).',
+            'A PC with <code>fastboot</code> and <strong>Python 3.9+</strong> (zero external Python dependencies required).',
+            'Clone or download <strong>USBoot</strong> from <code>github.com/theatlasteam/USBoot</code> and download <code>USBoot.img</code> from GitHub Releases.',
+            'A <code>vince</code> LineageOS 23.2 (Android 16) ZIP to extract raw <code>system.img</code> and <code>vendor.img</code>.',
+          ],
+        },
+        {
+          shortTitle: 'Prepare Images',
+          title: 'Preparing system, vendor & userdata images',
+          items: [
+            'Extract raw <code>system.img</code> and <code>vendor.img</code> from your LineageOS ZIP using <code>brotli</code> + <code>sdat2img.py</code>.',
+            'Launch USBoot Studio: <code>python3 usboot_webui.py</code> and open <code>http://127.0.0.1:8080</code>.',
+            'Click <strong>New Userdata</strong> inside USBoot Studio to create a blank sparse <code>userdata.img</code>.',
+          ],
+        },
+        {
+          shortTitle: 'Fastboot Boot',
+          title: 'Booting USBoot.img',
+          items: [
+            'Put your Redmi 5 Plus into <strong>Fastboot</strong> (<code>Volume Down</code> + <code>Power</code>).',
+            'Click <strong>Fastboot Boot</strong> in USBoot Studio, or run <code>fastboot boot USBoot.img</code>.',
+            'If your eMMC still accepts writes (<code>0x0a</code>/<code>0x0b</code>), flashing <code>USBoot.img</code> to <code>boot</code> once enables untethered microSD boot.',
+          ],
+        },
+        {
+          shortTitle: 'USB Network',
+          title: 'Enabling USB RNDIS networking',
+          items: [
+            'On the phone’s LVGL touch menu, tap <strong>ENABLE USB NET (192.168.42.2)</strong>.',
+            'On Linux, configure the USB RNDIS interface: <code>sudo ip addr replace 192.168.42.1/24 dev usb0 && sudo ip link set usb0 up</code>.',
+            'On Windows, set the Remote NDIS adapter IPv4 to <code>192.168.42.1</code>, subnet mask <code>255.255.255.0</code>.',
+          ],
+        },
+        {
+          shortTitle: 'Boot Android',
+          title: 'Starting PC Stream & booting LineageOS 23.2',
+          items: [
+            'Click <strong>Start PC Stream</strong> in USBoot Studio (or run <code>python3 usboot_stream.py --system system.img --vendor vendor.img --userdata userdata.img</code>).',
+            'On the phone, tap <strong>BOOT FROM PC STREAM</strong> to boot Android 16 completely diskless over USB.',
+            'Internal read-only <code>modem</code>, <code>dsp</code>, and <code>persist</code> mount automatically so Wi-Fi, Bluetooth, IMEI/RIL, sensors, and camera stay intact.',
+          ],
+        },
+      ],
+      ru: [
+        {
+          shortTitle: 'Требования',
+          title: 'Основные требования',
+          items: [
+            'Xiaomi Redmi 5 Plus (<code>vince</code>) с <strong>разблокированным загрузчиком</strong> (работает даже при мёртвой eMMC в режиме read-only <code>pre_eol_info: 0x03</code>).',
+            'ПК с установленным <code>fastboot</code> и <strong>Python 3.9+</strong> (внешние библиотеки Python не нужны).',
+            'Скачайте проект <strong>USBoot</strong> с <code>github.com/theatlasteam/USBoot</code> и файл <code>USBoot.img</code> из GitHub Releases.',
+            'ZIP-архив LineageOS 23.2 (Android 16) для <code>vince</code> для извлечения <code>system.img</code> и <code>vendor.img</code>.',
+          ],
+        },
+        {
+          shortTitle: 'Образы',
+          title: 'Подготовка system, vendor и userdata',
+          items: [
+            'Извлеките raw-образы <code>system.img</code> и <code>vendor.img</code> из архива LineageOS с помощью <code>brotli</code> и <code>sdat2img.py</code>.',
+            'Запустите USBoot Studio: <code>python3 usboot_webui.py</code> и откройте <code>http://127.0.0.1:8080</code>.',
+            'Создайте пустой <code>userdata.img</code> прямо в веб-интерфейсе кнопкой <strong>«Создать Userdata»</strong>.',
+          ],
+        },
+        {
+          shortTitle: 'Fastboot',
+          title: 'Запуск USBoot.img',
+          items: [
+            'Переведите Redmi 5 Plus в <strong>Fastboot</strong> (<code>Громкость вниз</code> + <code>Питание</code>).',
+            'Нажмите <strong>Fastboot Boot</strong> в WebUI или выполните <code>fastboot boot USBoot.img</code>.',
+            'Если eMMC ещё принимает запись (<code>0x0a</code>/<code>0x0b</code>), можно прошить <code>USBoot.img</code> в раздел <code>boot</code> для автономной загрузки с microSD.',
+          ],
+        },
+        {
+          shortTitle: 'USB-сеть',
+          title: 'Настройка USB RNDIS',
+          items: [
+            'В сенсорном LVGL-меню на экране телефона нажмите <strong>ENABLE USB NET (192.168.42.2)</strong>.',
+            'На Linux настройте интерфейс: <code>sudo ip addr replace 192.168.42.1/24 dev usb0 && sudo ip link set usb0 up</code>.',
+            'На Windows задайте для Remote NDIS IPv4 <code>192.168.42.1</code> и маску <code>255.255.255.0</code>.',
+          ],
+        },
+        {
+          shortTitle: 'Загрузка',
+          title: 'Запуск PC Stream и Android 16',
+          items: [
+            'Нажмите <strong>«Запустить стрим»</strong> в WebUI (или выполните <code>python3 usboot_stream.py --system system.img --vendor vendor.img --userdata userdata.img</code>).',
+            'На телефоне нажмите <strong>BOOT FROM PC STREAM</strong> — Android 16 загрузится полностью без записи на внутреннюю eMMC.',
+            'Внутренние <code>modem</code>, <code>dsp</code> и <code>persist</code> монтируются автоматически в read-only, сохраняя Wi-Fi, Bluetooth, связь/IMEI, датчики и камеру.',
+          ],
+        },
+      ],
+    },
+    statusType: 'active',
+    statusBadge: {
+      en: 'Active / USBoot',
+      ru: 'Активно / USBoot',
+    },
+    tagline: {
+      en: 'USBoot — Diskless Android 16 (LineageOS 23.2) Boot & Dead eMMC Rescue Toolkit',
+      ru: 'USBoot — загрузка Android 16 (LineageOS 23.2) без внутренней eMMC и спасение vince',
+    },
+    overview: {
+      en: 'USBoot revives Xiaomi Redmi 5 Plus (vince) units with worn-out or permanently read-only internal eMMC (pre_eol_info: 0x03 / life_time: 0x0b, common on SK Hynix HCG8a4 chips) by booting LineageOS 23.2 (Android 16) disklessly over USB RNDIS (PC Stream), external USB OTG storage, or microSD. Includes a custom static LVGL touch pre-init menu, network namespace isolation, live root debug shell, and USBoot Studio (a zero-dependency Material Design 2 Python WebUI).',
+      ru: 'USBoot возвращает к жизни Xiaomi Redmi 5 Plus (vince) с изношенной или заблокированной в режиме read-only внутренней eMMC (pre_eol_info: 0x03 / life_time: 0x0b, частая проблема чипов SK Hynix HCG8a4), позволяя загружать LineageOS 23.2 (Android 16) по USB RNDIS с ПК (PC Stream), с внешнего USB OTG-накопителя или microSD. Включает сенсорное пре-init меню на LVGL, изоляцию netns, встроенный root-шелл и веб-интерфейс USBoot Studio (Material Design 2 на Python без зависимостей).',
+    },
+    specs: {
+      manufacturer: 'Xiaomi',
+      codename: 'vince',
+      soc: 'Qualcomm Snapdragon 625 (MSM8953)',
+      cpu: '8× Cortex-A53 @ 2.0 GHz (arm64-v8a)',
+      gpu: 'Adreno 506',
+      ram: '3 / 4 GB LPDDR3',
+      storage: 'Dead/RO internal eMMC → PC Stream (USB RNDIS) / USB OTG / microSD',
+      display: '5.99" IPS LCD (1080×2160)',
+      vendor: 'LineageOS 23.2 (Android 16)',
+      kernel: 'USBoot patched ARM64 kernel (SELinux Permissive + FUSE abort protection)',
+    },
+    working: {
+      en: [
+        'Diskless PC Stream boot of LineageOS 23.2 (Android 16) over USB RNDIS with 256 KB writeback-cached FUSE',
+        'Pre-init LVGL touch menu (aarch64-linux-musl) with LiveBoot kmsg overlay',
+        'Automatic read-only mount of internal modem, dsp, and persist (preserves Wi-Fi, Bluetooth, IMEI/RIL, sensors & camera)',
+        'USB OTG external drive boot support (sda*)',
+        'Network namespace isolation (CLONE_NEWNET) preventing Android netd from dropping USB RNDIS',
+        'Live root debug shell (192.168.42.2:10811) with AID_LOG for live logcat & EFS/persist backups',
+        'USBoot Studio Material Design 2 WebUI (EN/RU, Dark Mode, live MB/s telemetry, one-click fastboot boot)',
+      ],
+      ru: [
+        'Бездисковая загрузка LineageOS 23.2 (Android 16) в режиме PC Stream по USB RNDIS (FUSE с кэшем 256 КБ)',
+        'Сенсорное пре-init меню на LVGL (aarch64-linux-musl) с LiveBoot-логами kmsg',
+        'Автоматическое read-only монтирование modem, dsp и persist (сохраняются Wi-Fi, Bluetooth, связь/IMEI, датчики и камера)',
+        'Поддержка загрузки с внешнего USB OTG-накопителя (sda*)',
+        'Изоляция USB RNDIS в отдельном netns (CLONE_NEWNET) от Android netd',
+        'Живой root-шелл (192.168.42.2:10811) с AID_LOG для logcat и бэкапа EFS/persist',
+        'Веб-интерфейс USBoot Studio на Material Design 2 (RU/EN, тёмная тема, телеметрия МБ/с, Fastboot Boot в один клик)',
+      ],
+    },
+    broken: {
+      en: [
+        'Tethered fastboot boot required if internal eMMC is already permanently read-only (0x03)',
+        'microSD boot mode (mmcblk1p1/p2/p4) is wired in USBoot.img but not yet tested on physical SD hardware',
+      ],
+      ru: [
+        'При полностью заблокированной в read-only eMMC (0x03) требуется запуск через fastboot boot с ПК или другого телефона',
+        'Режим загрузки с microSD (mmcblk1p1/p2/p4) встроен в USBoot.img, но ещё не тестировался на реальной SD-карте',
+      ],
+    },
+    engineeringLog: {
+      en: [
+        {
+          step: 'Pre-Init LVGL Touch Menu & Dynamic fstab.qcom',
+          detail:
+            'Built a static aarch64-linux-musl init binary with an LVGL touch menu, LiveBoot kmsg overlay, USB RNDIS setup, and runtime fstab.qcom patching to redirect /system, /vendor, and /data to loop0–2, sda*, or mmcblk1p*.',
+        },
+        {
+          step: 'CLONE_NEWNET USB RNDIS Isolation',
+          detail:
+            'Moved rndis0/usb0 into a private network namespace before execve("/init.real") so Android netd cannot tear down or blackhole the USB block-stream connection during boot.',
+        },
+        {
+          step: 'Binary Kernel Patches (SELinux Permissive & FUSE Abort Protection)',
+          detail:
+            'Patched sel_write_enforce (0x46e938) to keep SELinux permissive on user (ro.debuggable=0) Android 16 builds, and fuse_conn_abort_write (0x3bc65c) so vdc volume abort_fuse on zygote restarts cannot kill the live FUSE rootfs.',
+        },
+        {
+          step: 'Writable /metadata tmpfs for Android 16 aconfigd',
+          detail:
+            'Mounted a writable tmpfs on /metadata before SwitchRoot MS_MOVE so Android 16 aconfigd initializes flag storage cleanly without touching dead internal eMMC.',
+        },
+      ],
+      ru: [
+        {
+          step: 'Сенсорное LVGL-меню и динамический fstab.qcom',
+          detail:
+            'Написан статический init-бинарник (aarch64-linux-musl) с сенсорным меню LVGL, выводом kmsg, настройкой USB RNDIS и патчингом fstab.qcom на лету для перенаправления /system, /vendor и /data на loop0–2, sda* или mmcblk1p*.',
+        },
+        {
+          step: 'Изоляция USB RNDIS через CLONE_NEWNET',
+          detail:
+            'Интерфейс rndis0/usb0 вынесен в отдельное сетевое пространство имён до запуска /init.real, чтобы Android netd не мог разорвать FUSE-стриминг во время загрузки.',
+        },
+        {
+          step: 'Бинарные патчи ядра (SELinux Permissive и защита от abort_fuse)',
+          detail:
+            'Пропатчены sel_write_enforce (0x46e938) для сохранения permissive на user-сборках Android 16 и fuse_conn_abort_write (0x3bc65c), чтобы vdc volume abort_fuse при рестарте zygote не убивал FUSE rootfs.',
+        },
+        {
+          step: 'Записываемый tmpfs на /metadata для aconfigd (Android 16)',
+          detail:
+            'Монтируется до SwitchRoot MS_MOVE, позволяя Android 16 aconfigd хранить флаги без обращения к мёртвой внутренней eMMC.',
+        },
+      ],
+    },
+    installSteps: {
+      en: [
+        'Download USBoot.img from github.com/theatlasteam/USBoot/releases/latest and clone the USBoot repository.',
+        'Extract raw system.img and vendor.img from a vince LineageOS 23.2 ZIP (brotli + sdat2img.py).',
+        'Run python3 usboot_webui.py, open http://127.0.0.1:8080, and click New Userdata.',
+        'Boot Redmi 5 Plus into Fastboot (Vol- + Power) and click Fastboot Boot (or run fastboot boot USBoot.img).',
+        'Tap ENABLE USB NET (192.168.42.2) on the phone and assign 192.168.42.1/24 to the USB RNDIS interface on your PC.',
+        'Click Start PC Stream in USBoot Studio, then tap BOOT FROM PC STREAM on the phone.',
+      ],
+      ru: [
+        'Скачайте USBoot.img со страницы github.com/theatlasteam/USBoot/releases/latest и клонируйте репозиторий USBoot.',
+        'Извлеките raw-образы system.img и vendor.img из ZIP LineageOS 23.2 для vince (brotli + sdat2img.py).',
+        'Запустите python3 usboot_webui.py, откройте http://127.0.0.1:8080 и нажмите «Создать Userdata».',
+        'Переведите Redmi 5 Plus в Fastboot (Громкость вниз + Питание) и нажмите Fastboot Boot (или выполните fastboot boot USBoot.img).',
+        'Нажмите ENABLE USB NET (192.168.42.2) на телефоне и назначьте IP 192.168.42.1/24 на USB RNDIS-интерфейсе ПК.',
+        'Нажмите «Запустить стрим» в USBoot Studio, затем выберите BOOT FROM PC STREAM на телефоне.',
+      ],
+    },
+    screenshots: [],
+    builds: [
+      {
+        version: 'USBoot (LineageOS 23.2 / Android 16)',
+        type: 'Active',
+        format: 'Boot Image + Python WebUI',
+        size: '20.4 MiB',
+        date: '2026-12-10',
+        changelog: {
+          en: [
+            'Verified diskless PC Stream boot of LineageOS 23.2 (Android 16) over USB RNDIS with 256 KB writeback FUSE cache.',
+            'Added USBoot Studio (Material Design 2 WebUI, EN/RU, Dark Mode, live telemetry, kmsg/logcat viewer, root shell, eMMC inspector).',
+            'Added CLONE_NEWNET isolation, SELinux permissive & FUSE abort kernel patches, and /metadata tmpfs for Android 16 aconfigd.',
+            'Wired USB OTG (sda*) and experimental microSD (mmcblk1p*) boot paths into LVGL touch pre-init menu.',
+          ],
+          ru: [
+            'Проверена бездисковая загрузка LineageOS 23.2 (Android 16) через PC Stream по USB RNDIS (кэш FUSE 256 КБ).',
+            'Добавлен веб-интерфейс USBoot Studio (Material Design 2, RU/EN, тёмная тема, телеметрия, kmsg/logcat, root-шелл, инспектор eMMC).',
+            'Добавлены изоляция CLONE_NEWNET, патчи ядра SELinux permissive / abort_fuse и /metadata tmpfs для Android 16 aconfigd.',
+            'В LVGL-меню встроены режимы USB OTG (sda*) и экспериментальной загрузки с microSD (mmcblk1p*).',
+          ],
+        },
+      },
+    ],
+  },
 ]
 
 export const roadmap = {
   en: [
-    { name: 'Fix Audio & Battery on Redmi 6A (cactus)', status: 'Planned' },
+    { name: 'USBoot — Diskless Android 16 on Redmi 5 Plus (vince, dead eMMC)', status: 'Active' },
+    { name: 'Fix Audio & Battery on Redmi 6A (cactus)', status: 'In Progress' },
     { name: 'Nothing OS GSI bring-up on Redmi 6A (cactus)', status: 'Planned' },
-    { name: 'ColorOS / OxygenOS experiment on Redmi 6A', status: 'Idea' },
-    { name: 'Android on SD Card for Redmi 5 Plus (vince, dead eMMC)', status: 'Waiting for SD Card' },
     { name: 'XNU / iOS bring-up research (inspired by ios-sweet)', status: 'Research' },
   ],
   ru: [
-    { name: 'Фикс звука и батареи на Redmi 6A (cactus)', status: 'В планах' },
+    { name: 'USBoot — Android 16 без eMMC на Redmi 5 Plus (vince)', status: 'Активно' },
+    { name: 'Фикс звука и батареи на Redmi 6A (cactus)', status: 'В работе' },
     { name: 'Запуск Nothing OS GSI на Redmi 6A (cactus)', status: 'В планах' },
-    { name: 'Эксперимент с ColorOS / OxygenOS на Redmi 6A', status: 'Идея' },
-    { name: 'Android с SD-карты на Redmi 5 Plus (vince, мёртвая eMMC)', status: 'Ждём SD-карту' },
     { name: 'Исследование порта XNU / iOS (по мотивам ios-sweet)', status: 'Исследование' },
   ],
 }
